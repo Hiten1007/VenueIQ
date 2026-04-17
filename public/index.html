@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VenueIQ — AI-Powered Smart Venue Experience Platform. Real-time crowd management, predictive analytics, and intelligent assistance for large-scale events.">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="robots" content="index, follow">
+
+  <title>VenueIQ — Smart Venue Experience Platform</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/accessibility.css">
+
+  <!-- Google Charts -->
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+</head>
+<body>
+
+  <!-- Skip Navigation — Accessibility -->
+  <a href="#main-content" class="skip-link" id="skip-link">Skip to main content</a>
+
+  <!-- Live Region for Screen Readers -->
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true" role="status"></div>
+
+  <div class="app-layout">
+    <!-- ==============================
+         Header
+         ============================== -->
+    <header class="header" role="banner">
+      <div class="header__brand">
+        <span class="header__logo" aria-label="VenueIQ">🏟️ VenueIQ</span>
+        <span class="header__tagline">AI-Powered Crowd Intelligence</span>
+      </div>
+
+      <nav class="header__controls" role="navigation" aria-label="Dashboard controls">
+        <!-- Connection Status -->
+        <div class="header__status" id="connection-status" aria-label="Connection status: Connected">
+          <span class="header__status-dot" id="status-dot"></span>
+          <span id="status-text">Live</span>
+        </div>
+
+        <!-- Language Selector — Google Translation API -->
+        <div class="lang-selector">
+          <label for="language-select" class="sr-only">Select language</label>
+          <select id="language-select" aria-label="Interface language">
+            <option value="en">🌐 English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="zh">中文</option>
+            <option value="ja">日本語</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="bn">বাংলা</option>
+          </select>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button class="btn btn--ghost" id="theme-toggle" aria-label="Toggle dark/light mode" data-tooltip="Toggle theme">
+          🌙
+        </button>
+
+        <!-- Accessibility Toggle -->
+        <button class="btn btn--ghost" id="a11y-toggle" aria-label="Accessibility options" data-tooltip="Accessibility">
+          ♿
+        </button>
+
+        <!-- Attendee Portal Link -->
+        <a href="/attendee" target="_blank" class="btn btn--sm btn--secondary" aria-label="Open Attendee Portal" data-tooltip="Attendee Portal" style="font-size:var(--font-size-xs);">
+          📱 Attendee
+        </a>
+      </nav>
+    </header>
+
+    <!-- ==============================
+         Main Content
+         ============================== -->
+    <main id="main-content" class="dashboard" role="main">
+
+      <!-- KPI Stats Row -->
+      <section class="stats-grid" aria-label="Key performance indicators">
+        <article class="card stat-card" id="stat-visitors">
+          <div class="stat-card__icon" aria-hidden="true">👥</div>
+          <div class="stat-card__value" id="kpi-visitors">0</div>
+          <div class="stat-card__label">Total Visitors</div>
+          <div class="stat-card__trend stat-card__trend--stable" id="kpi-visitors-trend">
+            <span>→</span> Stable
+          </div>
+        </article>
+
+        <article class="card stat-card" id="stat-occupancy">
+          <div class="stat-card__icon" aria-hidden="true">📊</div>
+          <div class="stat-card__value" id="kpi-occupancy">0%</div>
+          <div class="stat-card__label">Avg Occupancy</div>
+          <div class="stat-card__trend stat-card__trend--stable" id="kpi-occupancy-trend">
+            <span>→</span> Stable
+          </div>
+        </article>
+
+        <article class="card stat-card" id="stat-wait">
+          <div class="stat-card__icon" aria-hidden="true">⏱️</div>
+          <div class="stat-card__value" id="kpi-wait">0m</div>
+          <div class="stat-card__label">Avg Wait Time</div>
+          <div class="stat-card__trend stat-card__trend--stable" id="kpi-wait-trend">
+            <span>→</span> Stable
+          </div>
+        </article>
+
+        <article class="card stat-card" id="stat-alerts">
+          <div class="stat-card__icon" aria-hidden="true">🚨</div>
+          <div class="stat-card__value" id="kpi-alerts">0</div>
+          <div class="stat-card__label">Active Alerts</div>
+          <div class="stat-card__trend stat-card__trend--stable" id="kpi-alerts-trend">
+            <span>→</span> Stable
+          </div>
+        </article>
+
+        <article class="card stat-card" id="stat-attendees">
+          <div class="stat-card__icon" aria-hidden="true">📱</div>
+          <div class="stat-card__value" id="kpi-attendees">0</div>
+          <div class="stat-card__label">Live Attendees</div>
+          <div class="stat-card__trend stat-card__trend--stable" id="kpi-attendees-trend">
+            <span>📡</span> Tracked
+          </div>
+        </article>
+      </section>
+
+      <!-- Content Grid: Map + Sidebar -->
+      <div class="content-grid">
+        <!-- Left: Map + Zones -->
+        <div>
+          <!-- Map Section -->
+          <section class="card card--flat map-section" aria-label="Venue crowd heatmap">
+            <div class="card__header">
+              <h2 class="card__title">📍 Live Venue Map</h2>
+              <span class="card__subtitle">Google Maps + Heatmap Layer</span>
+            </div>
+            <div id="venue-map" class="map-container" role="img" aria-label="Interactive venue map showing crowd density">
+              <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-tertiary);">
+                <div class="spinner"></div>
+                <span style="margin-left:12px;">Loading Google Maps...</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Zone Cards -->
+          <section aria-label="Venue zones">
+            <h2 class="sr-only">Venue Zone Details</h2>
+            <div id="zones-container" class="zones-grid">
+              <!-- Zone cards injected by JS -->
+            </div>
+          </section>
+
+          <!-- Analytics Charts -->
+          <section class="card card--flat" style="margin-top:var(--space-lg);" aria-label="Analytics charts">
+            <div class="card__header">
+              <h2 class="card__title">📈 Real-Time Analytics</h2>
+              <span class="card__subtitle">Google Charts</span>
+            </div>
+            <div id="analytics-chart" style="width:100%;height:300px;"></div>
+          </section>
+        </div>
+
+        <!-- Right Sidebar -->
+        <aside class="sidebar" role="complementary" aria-label="AI Assistant and Alerts">
+
+          <!-- AI Chat Panel -->
+          <section class="card card--flat chat-panel" aria-label="AI Assistant powered by Google Gemini">
+            <div class="card__header">
+              <h3 class="card__title">🤖 AI Assistant</h3>
+              <span class="badge badge--safe">Gemini</span>
+            </div>
+
+            <div id="chat-messages" class="chat-panel__messages" role="log" aria-live="polite" aria-label="Chat messages">
+              <div class="chat-message chat-message--system">
+                Welcome! I'm VenueIQ's AI assistant powered by Google Gemini. Ask me about crowd conditions, predictions, or safety recommendations.
+              </div>
+            </div>
+
+            <div class="chat-panel__input-area">
+              <label for="chat-input" class="sr-only">Type your message to the AI assistant</label>
+              <input
+                type="text"
+                id="chat-input"
+                class="input"
+                placeholder="Ask about crowd conditions..."
+                maxlength="1000"
+                autocomplete="off"
+                aria-label="Chat message input"
+              >
+              <button id="chat-send" class="btn btn--primary" aria-label="Send message">
+                Send
+              </button>
+              <button id="chat-tts" class="btn btn--ghost" aria-label="Read last response aloud" data-tooltip="Read aloud (TTS)">
+                🔊
+              </button>
+            </div>
+          </section>
+
+          <!-- Alert Feed -->
+          <section class="card card--flat alert-feed" aria-label="Alert notifications">
+            <div class="card__header">
+              <h3 class="card__title">⚡ Live Alerts</h3>
+              <span id="alert-count" class="badge badge--moderate">0</span>
+            </div>
+            <div id="alert-list" role="log" aria-live="polite" aria-label="Alert history">
+              <p style="text-align:center;color:var(--text-tertiary);padding:var(--space-xl);font-size:var(--font-size-sm);">
+                No alerts yet. System is monitoring...
+              </p>
+            </div>
+          </section>
+
+          <!-- Predictions -->
+          <section class="card card--flat" aria-label="Crowd predictions">
+            <div class="card__header">
+              <h3 class="card__title">🔮 Predictions</h3>
+              <span class="card__subtitle">15 min ahead</span>
+            </div>
+            <div id="predictions-list">
+              <p style="text-align:center;color:var(--text-tertiary);padding:var(--space-md);font-size:var(--font-size-sm);">
+                Calculating predictions...
+              </p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" role="alert" aria-live="assertive"></div>
+
+  <!-- Frontend JavaScript Modules -->
+  <script src="/js/accessibility.js"></script>
+  <script src="/js/crowd-viz.js"></script>
+  <script src="/js/ai-chat.js"></script>
+  <script src="/js/map-controller.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

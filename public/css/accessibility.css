@@ -1,0 +1,154 @@
+/**
+ * VenueIQ — Accessibility Styles
+ * ================================
+ * WCAG 2.1 AA compliance enhancements.
+ * High contrast mode, focus indicators, reduced motion.
+ */
+
+/* ==============================
+   High Contrast Mode
+   ============================== */
+[data-high-contrast="true"] {
+  --bg-primary: #000000;
+  --bg-secondary: #111111;
+  --bg-tertiary: #222222;
+  --text-primary: #ffffff;
+  --text-secondary: #dddddd;
+  --text-tertiary: #aaaaaa;
+  --accent-primary: #5599ff;
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-bg: rgba(0, 0, 0, 0.9);
+}
+
+[data-high-contrast="true"] .card {
+  border-width: 2px;
+}
+
+[data-high-contrast="true"] .badge {
+  border-width: 2px;
+  font-weight: 700;
+}
+
+/* ==============================
+   Enhanced Focus Indicators
+   ============================== */
+[data-high-contrast="true"] *:focus-visible {
+  outline: 3px solid #ffff00;
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Screen Reader Helpers
+   ============================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sr-only-focusable:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Live region announcements */
+[role="status"],
+[role="alert"],
+[aria-live] {
+  /* Ensure live regions are not visually hidden */
+}
+
+/* ==============================
+   Color-blind Friendly Patterns
+   ============================== */
+[data-colorblind="true"] .badge--safe { text-decoration: underline; }
+[data-colorblind="true"] .badge--moderate { font-style: italic; }
+[data-colorblind="true"] .badge--high { text-decoration: underline wavy; }
+[data-colorblind="true"] .badge--critical { text-decoration: double underline; }
+
+[data-colorblind="true"] .progress__bar--safe { background: repeating-linear-gradient(45deg, var(--risk-safe), var(--risk-safe) 4px, transparent 4px, transparent 8px); }
+[data-colorblind="true"] .progress__bar--high { background: repeating-linear-gradient(-45deg, var(--risk-high), var(--risk-high) 4px, transparent 4px, transparent 8px); }
+
+/* ==============================
+   Keyboard Navigation Enhancement
+   ============================== */
+.keyboard-nav *:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(79, 110, 247, 0.2);
+}
+
+/* ==============================
+   Large Text Mode
+   ============================== */
+[data-large-text="true"] {
+  font-size: 18px;
+}
+
+[data-large-text="true"] .stat-card__value {
+  font-size: var(--font-size-4xl);
+}
+
+[data-large-text="true"] .chat-message {
+  font-size: var(--font-size-base);
+}
+
+/* ==============================
+   Reduced Motion
+   ============================== */
+@media (prefers-reduced-motion: reduce) {
+  .header__status-dot {
+    animation: none;
+  }
+
+  .badge--critical {
+    animation: none;
+  }
+
+  .progress__bar--critical {
+    animation: none;
+  }
+
+  .toast {
+    animation: none;
+  }
+
+  .chat-message {
+    animation: none;
+  }
+}
+
+/* ==============================
+   Print Styles
+   ============================== */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .header,
+  .chat-panel,
+  .btn,
+  .toast-container {
+    display: none !important;
+  }
+
+  .card {
+    border: 1px solid #ccc;
+    box-shadow: none;
+    background: #fff;
+    break-inside: avoid;
+  }
+}

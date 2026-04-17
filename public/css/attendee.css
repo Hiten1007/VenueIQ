@@ -1,0 +1,492 @@
+/**
+ * VenueIQ — Attendee Portal Styles
+ * ===================================
+ * Mobile-first stylesheet for the attendee-facing experience.
+ * Reuses design-system.css tokens. Optimized for thumb interaction.
+ */
+
+/* ==============================
+   Attendee Layout
+   ============================== */
+.attendee-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0;
+  position: relative;
+  z-index: var(--z-base);
+}
+
+/* ==============================
+   Attendee Header
+   ============================== */
+.attendee-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border);
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.attendee-header__brand {
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.attendee-header__zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(79, 110, 247, 0.15);
+  color: var(--accent-primary);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.attendee-header__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* ==============================
+   Main Content Area
+   ============================== */
+.attendee-content {
+  flex: 1;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-bottom: 100px; /* space for report bar */
+}
+
+/* ==============================
+   Smart Suggestion Hero
+   ============================== */
+.suggestion-card {
+  background: linear-gradient(135deg, rgba(79, 110, 247, 0.12), rgba(0, 212, 170, 0.08));
+  border: 1px solid rgba(79, 110, 247, 0.2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.suggestion-card__icon {
+  font-size: 2rem;
+  margin-bottom: var(--space-sm);
+}
+
+.suggestion-card__title {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.suggestion-card__text {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.suggestion-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--space-sm);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  background: rgba(0, 212, 170, 0.15);
+  color: var(--risk-safe);
+}
+
+/* ==============================
+   Wait Times Grid
+   ============================== */
+.wait-section__title {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.wait-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.wait-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+  border-left: 4px solid transparent;
+}
+
+.wait-card:active {
+  transform: scale(0.98);
+}
+
+.wait-card--quiet { border-left-color: var(--risk-safe); }
+.wait-card--moderate { border-left-color: var(--risk-moderate); }
+.wait-card--busy { border-left-color: var(--risk-high); }
+.wait-card--very-busy { border-left-color: var(--risk-critical); }
+
+.wait-card__icon {
+  font-size: 1.5rem;
+  width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.wait-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.wait-card__name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wait-card__crowd {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.wait-card__time {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.wait-card__minutes {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.wait-card__unit {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+/* ==============================
+   AI Concierge (Compact)
+   ============================== */
+.concierge {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+}
+
+.concierge__title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.concierge__messages {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  scrollbar-width: thin;
+}
+
+.concierge__msg {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  animation: fadeSlideIn 0.3s ease;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.concierge__msg--user {
+  align-self: flex-end;
+  background: var(--accent-primary);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+  max-width: 85%;
+}
+
+.concierge__msg--ai {
+  align-self: flex-start;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-bottom-left-radius: 4px;
+  max-width: 85%;
+}
+
+.concierge__msg--system {
+  align-self: center;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.concierge__input-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.concierge__input {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+}
+
+.concierge__input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.concierge__input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.concierge__send {
+  padding: 10px 16px;
+  background: linear-gradient(135deg, var(--accent-primary), #6366f1);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  min-width: 48px;
+  min-height: 48px;
+  transition: all var(--transition-normal);
+}
+
+.concierge__send:active {
+  transform: scale(0.95);
+}
+
+/* ==============================
+   Quick Report Bar (Fixed Bottom)
+   ============================== */
+.report-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-sticky);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--glass-border);
+  padding: var(--space-md);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.report-bar__label {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-bottom: var(--space-sm);
+}
+
+.report-bar__buttons {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.report-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  min-height: 48px;
+  transition: all var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.report-btn:active {
+  transform: scale(0.93);
+}
+
+.report-btn--clear:active { background: rgba(0, 212, 170, 0.2); border-color: var(--risk-safe); }
+.report-btn--slow:active { background: rgba(255, 159, 67, 0.2); border-color: var(--risk-moderate); }
+.report-btn--packed:active { background: rgba(255, 71, 87, 0.2); border-color: var(--risk-critical); }
+
+.report-btn__icon { font-size: 1.2rem; }
+
+.report-btn--sent {
+  background: rgba(0, 212, 170, 0.15) !important;
+  border-color: var(--risk-safe) !important;
+  color: var(--risk-safe) !important;
+  pointer-events: none;
+}
+
+/* ==============================
+   Emergency Alert Banner
+   ============================== */
+.emergency-banner {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-modal);
+  background: linear-gradient(135deg, var(--accent-danger), #c0392b);
+  color: #fff;
+  padding: var(--space-lg);
+  text-align: center;
+  animation: slideDown 0.4s ease;
+}
+
+.emergency-banner.active {
+  display: block;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+.emergency-banner__icon { font-size: 2rem; }
+
+.emergency-banner__text {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  margin: var(--space-sm) 0;
+}
+
+.emergency-banner__dismiss {
+  padding: 8px 20px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-family: var(--font-family);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  min-height: 48px;
+}
+
+/* ==============================
+   Zone Picker (Compact)
+   ============================== */
+.zone-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.zone-picker__btn {
+  padding: 8px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 40px;
+}
+
+.zone-picker__btn:active {
+  transform: scale(0.95);
+}
+
+.zone-picker__btn.active {
+  background: rgba(79, 110, 247, 0.15);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+/* ==============================
+   Toast (Attendee)
+   ============================== */
+.attendee-toast {
+  position: fixed;
+  top: var(--space-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  animation: fadeSlideIn 0.3s ease;
+  pointer-events: none;
+}
+
+/* ==============================
+   Category Icons
+   ============================== */
+.cat-icon::before { content: '📍'; }
+.cat-icon--food::before { content: '🍔'; }
+.cat-icon--restroom::before { content: '🚻'; }
+.cat-icon--exit::before { content: '🚪'; }
+.cat-icon--entrance::before { content: '🚶'; }
+.cat-icon--seating::before { content: '💺'; }
+.cat-icon--vip::before { content: '⭐'; }

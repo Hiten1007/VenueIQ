@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="VenueIQ Attendee Portal — Live wait times, AI concierge, and venue navigation for stadium attendees.">
+  <meta name="theme-color" content="#0a0e1a">
+
+  <title>VenueIQ — Attendee Portal</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/attendee.css">
+</head>
+<body>
+
+  <!-- Emergency Alert Banner (hidden by default) -->
+  <div id="emergency-banner" class="emergency-banner" role="alert" aria-live="assertive">
+    <div class="emergency-banner__icon" aria-hidden="true">🚨</div>
+    <div class="emergency-banner__text" id="emergency-text">Emergency Alert</div>
+    <button class="emergency-banner__dismiss" id="emergency-dismiss" aria-label="Dismiss alert">
+      Got it
+    </button>
+  </div>
+
+  <!-- Live Region for Screen Readers -->
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true" role="status"></div>
+
+  <div class="attendee-app">
+    <!-- ==============================
+         Header
+         ============================== -->
+    <header class="attendee-header" role="banner">
+      <span class="attendee-header__brand" aria-label="VenueIQ">🏟️ VenueIQ</span>
+
+      <div class="attendee-header__controls">
+        <span class="attendee-header__zone" id="current-zone-badge" aria-label="Current zone">
+          📍 <span id="zone-label">Select zone</span>
+        </span>
+
+        <!-- Language Selector -->
+        <select id="lang-select" aria-label="Language" style="appearance:none;background:var(--bg-tertiary);border:1px solid var(--glass-border);color:var(--text-primary);padding:4px 10px;font-size:var(--font-size-xs);font-family:var(--font-family);border-radius:var(--radius-sm);cursor:pointer;">
+          <option value="en">EN</option>
+          <option value="hi">हि</option>
+          <option value="es">ES</option>
+          <option value="ta">த</option>
+          <option value="te">తె</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- ==============================
+         Main Content
+         ============================== -->
+    <main class="attendee-content" id="main-content" role="main">
+
+      <!-- Smart Suggestion (Hero Card) -->
+      <section id="suggestion-section" class="suggestion-card" aria-label="Smart suggestion">
+        <div class="suggestion-card__icon" id="suggestion-icon" aria-hidden="true">💡</div>
+        <div class="suggestion-card__title" id="suggestion-title">Finding the best option for you...</div>
+        <div class="suggestion-card__text" id="suggestion-text">Analyzing live crowd data across all zones.</div>
+        <div class="suggestion-card__badge" id="suggestion-badge" style="display:none;">
+          <span id="suggestion-badge-text"></span>
+        </div>
+      </section>
+
+      <!-- Zone Picker (if no zone from QR) -->
+      <section id="zone-picker-section" style="display:none;" aria-label="Select your zone">
+        <div class="wait-section__title">📍 Where are you?</div>
+        <div class="zone-picker" id="zone-picker">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Live Wait Times -->
+      <section aria-label="Live wait times">
+        <div class="wait-section__title">
+          ⏱️ Live Wait Times
+          <span style="font-size:var(--font-size-xs);color:var(--text-tertiary);font-weight:400;">Updated live</span>
+        </div>
+        <div class="wait-grid" id="wait-grid" role="list">
+          <div style="text-align:center;padding:var(--space-xl);color:var(--text-tertiary);font-size:var(--font-size-sm);">
+            <div class="spinner" style="margin:0 auto var(--space-sm);"></div>
+            Loading wait times...
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Concierge -->
+      <section class="concierge" aria-label="AI Concierge powered by Google Gemini">
+        <div class="concierge__title">
+          🤖 AI Concierge
+          <span class="badge badge--safe" style="font-size:10px;">Gemini</span>
+        </div>
+
+        <div class="concierge__messages" id="concierge-messages" role="log" aria-live="polite">
+          <div class="concierge__msg concierge__msg--system">
+            👋 Hi! Ask me anything — "Where's the shortest food queue?" or "Best exit right now?"
+          </div>
+        </div>
+
+        <div class="concierge__input-row">
+          <label for="concierge-input" class="sr-only">Ask the AI concierge</label>
+          <input
+            type="text"
+            id="concierge-input"
+            class="concierge__input"
+            placeholder="Ask about food, restrooms, exits..."
+            maxlength="500"
+            autocomplete="off"
+            aria-label="Type your question"
+          >
+          <button id="concierge-send" class="concierge__send" aria-label="Send message">
+            Send
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==============================
+         Quick Report Bar (Fixed Bottom)
+         ============================== -->
+    <div class="report-bar" role="toolbar" aria-label="Report crowd conditions">
+      <div class="report-bar__label">How is it around you?</div>
+      <div class="report-bar__buttons">
+        <button class="report-btn report-btn--clear" data-condition="all_clear" aria-label="Report area is clear">
+          <span class="report-btn__icon">🟢</span>
+          All Clear
+        </button>
+        <button class="report-btn report-btn--slow" data-condition="queue_slow" aria-label="Report queue is slow">
+          <span class="report-btn__icon">🟡</span>
+          Queue Slow
+        </button>
+        <button class="report-btn report-btn--packed" data-condition="area_packed" aria-label="Report area is packed">
+          <span class="report-btn__icon">🔴</span>
+          Packed
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frontend JavaScript -->
+  <script src="/js/attendee.js"></script>
+</body>
+</html>
