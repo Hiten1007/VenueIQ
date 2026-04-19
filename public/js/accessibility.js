@@ -7,7 +7,8 @@
  * @file accessibility.js
  */
 
-/* global document, window, localStorage */
+
+
 
 const Accessibility = (() => {
   'use strict';

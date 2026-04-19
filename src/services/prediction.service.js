@@ -9,6 +9,7 @@
 
 import { clamp, calculateOccupancy, classifyRisk } from '../utils/helpers.js';
 import config from '../config/index.js';
+import { TrendDirection, RiskLevel } from '../utils/constants.js';
 
 /**
  * Calculates the Exponential Moving Average (EMA) of a data series.
@@ -35,7 +36,7 @@ export function exponentialMovingAverage(data, smoothing = 0.3) {
  * @returns {'RISING'|'STABLE'|'FALLING'} Trend direction
  */
 export function detectTrend(data) {
-  if (!data || data.length < 3) return 'STABLE';
+  if (!data || data.length < 3) return TrendDirection.STABLE;
 
   const n = data.length;
   let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
@@ -49,9 +50,9 @@ export function detectTrend(data) {
 
   const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
 
-  if (slope > 1.5) return 'RISING';
-  if (slope < -1.5) return 'FALLING';
-  return 'STABLE';
+  if (slope > 1.5) return TrendDirection.RISING;
+  if (slope < -1.5) return TrendDirection.FALLING;
+  return TrendDirection.STABLE;
 }
 
 /**
@@ -128,8 +129,8 @@ export function getEarlyWarnings(zones) {
   const predictions = predictAllZones(zones);
   return predictions.filter(
     (p) =>
-      p.predictedRisk === 'CRITICAL' ||
-      (p.predictedRisk === 'HIGH' && p.trend === 'RISING')
+      p.predictedRisk === RiskLevel.CRITICAL ||
+      (p.predictedRisk === RiskLevel.HIGH && p.trend === TrendDirection.RISING)
   );
 }
 
@@ -140,26 +141,25 @@ export function getEarlyWarnings(zones) {
  * @returns {Object} Advice for the attendee
  */
 export function getBestTimeToVisit(zone) {
-  const pred = predictZoneDensity(zone, 10);
   const trend = detectTrend(zone.inflowHistory);
 
   if (zone.occupancy < 0.4) {
     return { advice: 'Go now', reason: 'This area is quiet right now.', urgency: 'low' };
   }
 
-  if (trend === 'FALLING') {
+  if (trend === TrendDirection.FALLING) {
     return { advice: 'Go now', reason: 'Crowd is thinning out.', urgency: 'low' };
   }
 
-  if (trend === 'RISING' && zone.occupancy < 0.7) {
+  if (trend === TrendDirection.RISING && zone.occupancy < 0.7) {
     return { advice: 'Go now', reason: 'Getting busier — go before it fills up.', urgency: 'medium' };
   }
 
-  if (zone.occupancy >= 0.7 && trend === 'RISING') {
+  if (zone.occupancy >= 0.7 && trend === TrendDirection.RISING) {
     return { advice: 'Wait 10 min', reason: 'Very busy and still filling. Wait for it to peak and drop.', urgency: 'high' };
   }
 
-  if (zone.occupancy >= 0.7 && trend === 'STABLE') {
+  if (zone.occupancy >= 0.7 && trend === TrendDirection.STABLE) {
     return { advice: 'Wait 5 min', reason: 'Busy but stable. A short wait should help.', urgency: 'medium' };
   }
 

@@ -17,7 +17,7 @@ const Charts = (() => {
   let chartsLoaded = false;
 
   /** @type {Array<Array>} Historical occupancy data for line chart */
-  let occupancyHistory = [];
+  const occupancyHistory = [];
 
   /** Maximum data points to display */
   const MAX_HISTORY = 30;
@@ -163,7 +163,6 @@ const Charts = (() => {
     const container = document.getElementById('fallback-chart-content');
     if (!container) return;
 
-    const maxBar = 100;
     container.innerHTML = zones.map((zone) => {
       const pct = Math.round(zone.occupancy * 100);
       const color = { SAFE: '#00d4aa', MODERATE: '#ff9f43', HIGH: '#ff6b6b', CRITICAL: '#ff4757' }[zone.riskLevel];

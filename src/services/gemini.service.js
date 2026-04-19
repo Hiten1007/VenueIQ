@@ -200,7 +200,7 @@ export function formatContext(context) {
   if (context.crowdPulse && Object.keys(context.crowdPulse).length > 0) {
     parts.push('\nATTENDEE CROWD REPORTS:');
     for (const [zoneId, pulse] of Object.entries(context.crowdPulse)) {
-      const zoneName = context.zones?.find((z) => z.id === parseInt(zoneId))?.name || `Zone ${zoneId}`;
+      const zoneName = context.zones?.find((z) => z.id === parseInt(zoneId, 10))?.name || `Zone ${zoneId}`;
       parts.push(
         `- ${zoneName}: ${pulse.total} reports — ${pulse.dominant.replace('_', ' ')} (${pulse.sentiment})`
       );
@@ -220,7 +220,7 @@ export function formatContext(context) {
 export function generateFallbackResponse(prompt, context) {
   const lowerPrompt = prompt.toLowerCase();
 
-  if (lowerPrompt.includes('congestion') || lowerPrompt.includes('crowded')) {
+  if (lowerPrompt.includes('congestion') || lowerPrompt.includes('congested') || lowerPrompt.includes('crowded')) {
     const critical = context.zones?.filter((z) => z.riskLevel === 'CRITICAL') || [];
     if (critical.length > 0) {
       return `⚠️ Currently, ${critical.map((z) => z.name).join(', ')} ${critical.length > 1 ? 'are' : 'is'} at critical capacity. Recommend immediate traffic redirection to lower-occupancy zones.`;

@@ -4,12 +4,14 @@
  * Tests for pure utility functions.
  */
 
+import { jest } from '@jest/globals';
 import {
   clamp,
   calculateOccupancy,
   classifyRisk,
   formatTime,
   randomInt,
+  debounce,
   deepFreeze,
   generateId
 } from '../../src/utils/helpers.js';
@@ -155,4 +157,44 @@ describe('Helper Utilities', () => {
       expect(id.startsWith('evt_')).toBe(true);
     });
   });
+
+  describe('debounce()', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    test('should delay function execution', () => {
+      const fn = jest.fn();
+      const debounced = debounce(fn, 200);
+      debounced();
+      expect(fn).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(200);
+      expect(fn).toHaveBeenCalledTimes(1);
+    });
+
+    test('should reset timer on subsequent calls', () => {
+      const fn = jest.fn();
+      const debounced = debounce(fn, 200);
+      debounced();
+      jest.advanceTimersByTime(100);
+      debounced(); // Reset timer
+      jest.advanceTimersByTime(100);
+      expect(fn).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(100);
+      expect(fn).toHaveBeenCalledTimes(1);
+    });
+
+    test('should pass arguments to the debounced function', () => {
+      const fn = jest.fn();
+      const debounced = debounce(fn, 100);
+      debounced('hello', 42);
+      jest.advanceTimersByTime(100);
+      expect(fn).toHaveBeenCalledWith('hello', 42);
+    });
+  });
 });
+

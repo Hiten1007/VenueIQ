@@ -8,7 +8,6 @@
  */
 
 import helmet from 'helmet';
-import config from '../config/index.js';
 
 /**
  * Returns an array of security middleware functions.

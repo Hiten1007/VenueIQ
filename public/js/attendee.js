@@ -187,7 +187,7 @@ const Attendee = (() => {
           <div class="wait-card__icon">${icon}</div>
           <div class="wait-card__info">
             <div class="wait-card__name">${z.zoneName}${isCurrentZone ? ' 📍' : ''}</div>
-            <div class="wait-card__crowd">${z.crowdLevel}${pulseText ? ' • ' + pulseText : ''}${z.trackedAttendees > 0 ? ` • 📱${z.trackedAttendees}` : ''}</div>
+            <div class="wait-card__crowd">${z.crowdLevel}${pulseText ? ` • ${  pulseText}` : ''}${z.trackedAttendees > 0 ? ` • 📱${z.trackedAttendees}` : ''}</div>
           </div>
           <div class="wait-card__time">
             <div class="wait-card__minutes">${z.waitMinutes}</div>
@@ -294,7 +294,7 @@ const Attendee = (() => {
         showToast('✅ Report sent — thank you!');
         announce('Crowd report submitted');
       }
-    } catch (e) {
+    } catch (_e) {
       showToast('Failed to send report');
     }
 
@@ -343,7 +343,7 @@ const Attendee = (() => {
       const data = await res.json();
       removeConciergeMsg(loadingId);
       addConciergeMsg(data.response, 'ai');
-    } catch (e) {
+    } catch (_e) {
       removeConciergeMsg(loadingId);
       addConciergeMsg('Sorry, could not reach the AI. Try again!', 'ai');
     }
@@ -387,7 +387,7 @@ const Attendee = (() => {
     if (banner && text) {
       text.textContent = message;
       banner.classList.add('active');
-      announce('Emergency alert: ' + message);
+      announce(`Emergency alert: ${  message}`);
 
       // Try browser TTS for emergency
       if ('speechSynthesis' in window) {

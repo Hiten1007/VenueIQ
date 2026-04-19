@@ -7,6 +7,8 @@
  * @module utils/helpers
  */
 
+import { RiskLevel } from './constants.js';
+
 /**
  * Clamps a value between a minimum and maximum.
  * @param {number} value - The value to clamp
@@ -39,10 +41,10 @@ export function calculateOccupancy(currentCount, maxCapacity) {
  * @returns {'SAFE'|'MODERATE'|'HIGH'|'CRITICAL'} Risk classification
  */
 export function classifyRisk(occupancy, thresholds) {
-  if (occupancy < thresholds.safe) return 'SAFE';
-  if (occupancy < thresholds.moderate) return 'MODERATE';
-  if (occupancy < thresholds.high) return 'HIGH';
-  return 'CRITICAL';
+  if (occupancy < thresholds.safe) return RiskLevel.SAFE;
+  if (occupancy < thresholds.moderate) return RiskLevel.MODERATE;
+  if (occupancy < thresholds.high) return RiskLevel.HIGH;
+  return RiskLevel.CRITICAL;
 }
 
 /**

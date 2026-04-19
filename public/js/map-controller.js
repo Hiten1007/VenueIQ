@@ -21,7 +21,7 @@ const MapController = (() => {
   let heatmapLayer = null;
 
   /** @type {google.maps.Circle[]} */
-  let zoneCircles = [];
+  const zoneCircles = [];
 
   /** @type {google.maps.InfoWindow|null} */
   let activeInfoWindow = null;
@@ -190,7 +190,7 @@ const MapController = (() => {
    * @param {Object} zone - Zone configuration
    * @param {google.maps.Circle} circle - The circle overlay
    */
-  function showZoneInfo(zone, circle) {
+  function showZoneInfo(zone, _circle) {
     if (activeInfoWindow) activeInfoWindow.close();
 
     activeInfoWindow = new google.maps.InfoWindow({

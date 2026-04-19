@@ -13,6 +13,7 @@ import * as crowdEngine from '../services/crowd-engine.service.js';
 import * as prediction from '../services/prediction.service.js';
 import { validateAudienceCheckin, validateAudienceReport } from '../middleware/validation.middleware.js';
 import { standardLimiter } from '../middleware/rate-limiter.middleware.js';
+import { VALID_ZONE_CATEGORIES, Limits } from '../utils/constants.js';
 
 const router = Router();
 
@@ -80,12 +81,11 @@ router.get('/waits', (req, res) => {
  */
 router.get('/best-option', (req, res) => {
   const { type } = req.query;
-  const validTypes = ['food', 'restroom', 'exit', 'entrance', 'seating', 'vip'];
 
-  if (!type || !validTypes.includes(type)) {
+  if (!type || !VALID_ZONE_CATEGORIES.includes(type)) {
     return res.status(400).json({
       error: 'Invalid type parameter',
-      validTypes
+      validTypes: VALID_ZONE_CATEGORIES
     });
   }
 
@@ -106,8 +106,8 @@ router.get('/best-option', (req, res) => {
  */
 router.get('/zone-info', (req, res) => {
   const zoneId = parseInt(req.query.zoneId, 10);
-  if (!zoneId || zoneId < 1 || zoneId > 20) {
-    return res.status(400).json({ error: 'Valid zoneId required (1-20)' });
+  if (!zoneId || zoneId < 1 || zoneId > Limits.MAX_ZONE_ID) {
+    return res.status(400).json({ error: `Valid zoneId required (1-${Limits.MAX_ZONE_ID})` });
   }
 
   const zone = crowdEngine.getZoneById(zoneId);

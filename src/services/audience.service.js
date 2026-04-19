@@ -13,6 +13,13 @@
  */
 
 import logger from '../utils/logger.js';
+import {
+  CrowdCondition,
+  CrowdSentiment,
+  VALID_CONDITIONS as CONDITIONS_LIST,
+  Timing,
+  Limits
+} from '../utils/constants.js';
 
 /**
  * @typedef {Object} AttendeeSession
@@ -37,17 +44,17 @@ const sessions = new Map();
 /** @type {ConditionReport[]} Recent crowd condition reports */
 const reports = [];
 
-/** Maximum age for stale session cleanup (30 minutes) */
-const STALE_TIMEOUT_MS = 30 * 60 * 1000;
+/** Maximum age for stale session cleanup */
+const STALE_TIMEOUT_MS = Timing.STALE_SESSION_MS;
 
 /** Maximum reports to keep in memory */
-const MAX_REPORTS = 500;
+const MAX_REPORTS = Limits.MAX_REPORTS;
 
-/** Maximum age for reports to be included in crowd pulse (10 minutes) */
-const REPORT_WINDOW_MS = 10 * 60 * 1000;
+/** Maximum age for reports to be included in crowd pulse */
+const REPORT_WINDOW_MS = Timing.REPORT_WINDOW_MS;
 
 /** Valid condition values */
-export const VALID_CONDITIONS = ['queue_slow', 'area_packed', 'all_clear'];
+export const VALID_CONDITIONS = CONDITIONS_LIST;
 
 /**
  * Registers or updates an attendee's zone location.
@@ -128,7 +135,7 @@ export function submitReport(sessionId, zoneId, condition) {
   // Throttle: prevent spam from same session + zone within 60 seconds
   const now = Date.now();
   const recentFromSame = reports.find(
-    (r) => r.sessionId === sessionId && r.zoneId === zoneId && (now - r.timestamp) < 60000
+    (r) => r.sessionId === sessionId && r.zoneId === zoneId && (now - r.timestamp) < Timing.REPORT_THROTTLE_MS
   );
 
   if (recentFromSame) {
@@ -208,14 +215,14 @@ export function getCrowdPulse() {
   for (const [zoneId, counts] of Object.entries(pulse)) {
     const { queue_slow, area_packed, all_clear } = counts;
     if (area_packed >= queue_slow && area_packed >= all_clear) {
-      pulse[zoneId].dominant = 'area_packed';
-      pulse[zoneId].sentiment = 'negative';
+      pulse[zoneId].dominant = CrowdCondition.AREA_PACKED;
+      pulse[zoneId].sentiment = CrowdSentiment.NEGATIVE;
     } else if (queue_slow >= all_clear) {
-      pulse[zoneId].dominant = 'queue_slow';
-      pulse[zoneId].sentiment = 'warning';
+      pulse[zoneId].dominant = CrowdCondition.QUEUE_SLOW;
+      pulse[zoneId].sentiment = CrowdSentiment.WARNING;
     } else {
-      pulse[zoneId].dominant = 'all_clear';
-      pulse[zoneId].sentiment = 'positive';
+      pulse[zoneId].dominant = CrowdCondition.ALL_CLEAR;
+      pulse[zoneId].sentiment = CrowdSentiment.POSITIVE;
     }
   }
 

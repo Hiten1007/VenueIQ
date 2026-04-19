@@ -129,16 +129,14 @@ const AIChat = (() => {
         const audio = new Audio(`data:audio/mpeg;base64,${data.audio}`);
         audio.play();
         Accessibility.announce('Playing audio response');
-      } else {
+      } else if ('speechSynthesis' in window) {
         // Fallback to browser TTS
-        if ('speechSynthesis' in window) {
-          const utterance = new SpeechSynthesisUtterance(lastAIResponse.substring(0, 300));
-          utterance.rate = 0.9;
-          window.speechSynthesis.speak(utterance);
-          Accessibility.announce('Reading response aloud using browser speech');
-        } else {
-          Accessibility.announce('Text-to-speech is not available');
-        }
+        const utterance = new SpeechSynthesisUtterance(lastAIResponse.substring(0, 300));
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+        Accessibility.announce('Reading response aloud using browser speech');
+      } else {
+        Accessibility.announce('Text-to-speech is not available');
       }
     } catch (error) {
       console.error('TTS error:', error);
@@ -200,7 +198,7 @@ const AIChat = (() => {
     return text
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\n- /g, '<br>• ')
-      .replace(/\n\d+\. /g, (match) => '<br>' + match.trim() + ' ')
+      .replace(/\n\d+\. /g, (match) => `<br>${  match.trim()  } `)
       .replace(/\n/g, '<br>');
   }
 

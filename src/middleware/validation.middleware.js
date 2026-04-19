@@ -8,6 +8,7 @@
  */
 
 import { body, query, validationResult } from 'express-validator';
+import { VALID_CONDITIONS, Limits } from '../utils/constants.js';
 
 /**
  * Processes validation results and returns 400 with details if invalid.
@@ -73,8 +74,8 @@ export const validateTranslation = [
 export const validateZoneQuery = [
   query('zoneId')
     .optional()
-    .isInt({ min: 1, max: 20 })
-    .withMessage('Zone ID must be an integer between 1 and 20'),
+    .isInt({ min: 1, max: Limits.MAX_ZONE_ID })
+    .withMessage(`Zone ID must be an integer between 1 and ${Limits.MAX_ZONE_ID}`),
   handleValidationErrors
 ];
 
@@ -105,8 +106,8 @@ export const validateAudienceCheckin = [
     .isLength({ min: 10, max: 50 })
     .withMessage('Session ID must be 10–50 characters'),
   body('zoneId')
-    .isInt({ min: 1, max: 20 })
-    .withMessage('Zone ID must be an integer between 1 and 20'),
+    .isInt({ min: 1, max: Limits.MAX_ZONE_ID })
+    .withMessage(`Zone ID must be an integer between 1 and ${Limits.MAX_ZONE_ID}`),
   body('language')
     .optional()
     .trim()
@@ -126,13 +127,13 @@ export const validateAudienceReport = [
     .isLength({ min: 10, max: 50 })
     .withMessage('Session ID must be 10–50 characters'),
   body('zoneId')
-    .isInt({ min: 1, max: 20 })
-    .withMessage('Zone ID must be an integer between 1 and 20'),
+    .isInt({ min: 1, max: Limits.MAX_ZONE_ID })
+    .withMessage(`Zone ID must be an integer between 1 and ${Limits.MAX_ZONE_ID}`),
   body('condition')
     .trim()
     .isString()
-    .isIn(['queue_slow', 'area_packed', 'all_clear'])
-    .withMessage('Condition must be one of: queue_slow, area_packed, all_clear'),
+    .isIn(VALID_CONDITIONS)
+    .withMessage(`Condition must be one of: ${VALID_CONDITIONS.join(', ')}`),
   handleValidationErrors
 ];
 

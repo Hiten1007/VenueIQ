@@ -21,7 +21,7 @@ const App = (() => {
   /** @type {number} Max reconnection attempts */
   const MAX_RECONNECT = 10;
 
-  /** @type {number|null} Reconnection timer */
+  /** @type {ReturnType<typeof setTimeout>|null} Reconnection timer handle */
   let reconnectTimer = null;
 
   /**
@@ -83,6 +83,8 @@ const App = (() => {
 
       ws.onopen = () => {
         console.log('🔌 WebSocket connected');
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
         reconnectAttempts = 0;
         updateConnectionStatus(true);
       };
@@ -232,7 +234,7 @@ const App = (() => {
       } else {
         CrowdViz.showToast(data.error || 'Action failed', 'danger');
       }
-    } catch (error) {
+    } catch (_error) {
       CrowdViz.showToast('Failed to apply action', 'danger');
     }
   }

@@ -3,6 +3,14 @@
  * =============================
  * REST API endpoints for crowd monitoring and management.
  *
+ * Endpoints:
+ * - GET  /api/crowd/zones       — Current state of all venue zones
+ * - GET  /api/crowd/zone        — Details for a specific zone
+ * - GET  /api/crowd/alerts      — Recent alert history
+ * - GET  /api/crowd/predictions — Density predictions for all zones
+ * - POST /api/crowd/action      — Apply a crowd management action
+ * - GET  /api/crowd/heatmap     — Heatmap data for Google Maps
+ *
  * @module controllers/crowd
  */
 
@@ -10,6 +18,8 @@ import { Router } from 'express';
 import * as crowdEngine from '../services/crowd-engine.service.js';
 import * as prediction from '../services/prediction.service.js';
 import { validateZoneQuery } from '../middleware/validation.middleware.js';
+import { VALID_ACTIONS, Limits } from '../utils/constants.js';
+import logger from '../utils/logger.js';
 
 const router = Router();
 
@@ -17,7 +27,7 @@ const router = Router();
  * GET /api/crowd/zones
  * Returns current state of all venue zones.
  */
-router.get('/zones', (req, res) => {
+router.get('/zones', (_req, res) => {
   const zones = crowdEngine.getZones();
   const summary = crowdEngine.generateSummary();
   res.json({ zones, summary, timestamp: Date.now() });
@@ -54,7 +64,10 @@ router.get('/alerts', (req, res) => {
  * Returns density predictions for all zones.
  */
 router.get('/predictions', (req, res) => {
-  const minutes = Math.min(parseInt(req.query.minutes, 10) || 15, 60);
+  const minutes = Math.min(
+    parseInt(req.query.minutes, 10) || 15,
+    Limits.MAX_PREDICTION_MINUTES
+  );
   const zones = crowdEngine.getZones();
   const predictions = prediction.predictAllZones(zones, minutes);
   const warnings = prediction.getEarlyWarnings(zones);
@@ -68,16 +81,15 @@ router.get('/predictions', (req, res) => {
  */
 router.post('/action', (req, res) => {
   const { zoneId, action } = req.body;
-  const validActions = ['redirect', 'restrict', 'deploy_staff'];
 
   if (!zoneId || !action) {
     return res.status(400).json({ error: 'zoneId and action are required' });
   }
 
-  if (!validActions.includes(action)) {
+  if (!VALID_ACTIONS.includes(action)) {
     return res.status(400).json({
       error: 'Invalid action',
-      validActions
+      validActions: VALID_ACTIONS
     });
   }
 
@@ -93,12 +105,15 @@ router.post('/action', (req, res) => {
  * GET /api/crowd/heatmap
  * Returns heatmap data for Google Maps visualization.
  */
-router.get('/heatmap', (req, res) => {
+router.get('/heatmap', (_req, res) => {
   // Dynamic import to avoid circular dependency
   import('../services/maps.service.js').then((mapsService) => {
     const zones = crowdEngine.getZones();
     const heatmapData = mapsService.generateHeatmapData(zones);
     res.json({ points: heatmapData, timestamp: Date.now() });
+  }).catch((error) => {
+    logger.error('Heatmap generation failed', { error: error.message });
+    res.status(500).json({ error: 'Failed to generate heatmap data' });
   });
 });
 

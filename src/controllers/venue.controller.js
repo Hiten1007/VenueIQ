@@ -3,6 +3,12 @@
  * =============================
  * REST API endpoints for venue configuration, translation, and maps.
  *
+ * Endpoints:
+ * - GET  /api/venue/map-config      — Google Maps configuration
+ * - GET  /api/venue/languages       — Supported translation languages
+ * - POST /api/venue/translate       — Translate text
+ * - POST /api/venue/translate-batch — Batch translate multiple texts
+ *
  * Google Services: Google Maps Platform, Google Cloud Translation
  *
  * @module controllers/venue
@@ -13,14 +19,16 @@ import * as mapsService from '../services/maps.service.js';
 import * as translateService from '../services/translate.service.js';
 import { validateTranslation } from '../middleware/validation.middleware.js';
 import { translationLimiter } from '../middleware/rate-limiter.middleware.js';
+import logger from '../utils/logger.js';
 
 const router = Router();
 
 /**
  * GET /api/venue/map-config
  * Returns the venue map configuration for Google Maps initialization.
+ * Includes center coordinates, zone data, and map styling.
  */
-router.get('/map-config', (req, res) => {
+router.get('/map-config', (_req, res) => {
   const mapConfig = mapsService.getVenueMapConfig();
   const apiKey = mapsService.getMapsApiKey();
 
@@ -35,7 +43,7 @@ router.get('/map-config', (req, res) => {
  * GET /api/venue/languages
  * Returns supported languages for translation.
  */
-router.get('/languages', (req, res) => {
+router.get('/languages', (_req, res) => {
   const languages = translateService.getSupportedLanguages();
   res.json({ languages, count: Object.keys(languages).length });
 });
@@ -43,6 +51,12 @@ router.get('/languages', (req, res) => {
 /**
  * POST /api/venue/translate
  * Translates text to the target language using Google Cloud Translation API.
+ * Results are cached to minimize API calls.
+ *
+ * @example
+ * // Request:
+ * POST /api/venue/translate
+ * { "text": "Exit B is clear", "targetLang": "hi" }
  */
 router.post('/translate', translationLimiter, validateTranslation, async (req, res) => {
   try {
@@ -50,6 +64,7 @@ router.post('/translate', translationLimiter, validateTranslation, async (req, r
     const result = await translateService.translate(text, targetLang, sourceLang);
     res.json(result);
   } catch (error) {
+    logger.error('Translation request failed', { error: error.message });
     res.status(500).json({
       error: 'Translation service error',
       message: 'Failed to translate text.'
@@ -60,6 +75,12 @@ router.post('/translate', translationLimiter, validateTranslation, async (req, r
 /**
  * POST /api/venue/translate-batch
  * Translates multiple texts in a single request.
+ * Limited to 20 texts per batch to prevent abuse.
+ *
+ * @example
+ * // Request:
+ * POST /api/venue/translate-batch
+ * { "texts": ["Exit B is clear", "Food court is busy"], "targetLang": "es" }
  */
 router.post('/translate-batch', translationLimiter, async (req, res) => {
   try {
@@ -76,6 +97,7 @@ router.post('/translate-batch', translationLimiter, async (req, res) => {
     const results = await translateService.translateBatch(texts, targetLang);
     res.json({ translations: results, timestamp: Date.now() });
   } catch (error) {
+    logger.error('Batch translation failed', { error: error.message });
     res.status(500).json({ error: 'Batch translation failed' });
   }
 });

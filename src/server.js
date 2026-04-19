@@ -29,6 +29,7 @@ import aiController from './controllers/ai.controller.js';
 import venueController from './controllers/venue.controller.js';
 import authController from './controllers/auth.controller.js';
 import audienceController from './controllers/audience.controller.js';
+import { WSMessageType, Timing } from './utils/constants.js';
 
 // ESM equivalent of __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -146,7 +147,7 @@ wss.on('connection', (ws) => {
 
   // Send initial state
   const initialState = {
-    type: 'INITIAL_STATE',
+    type: WSMessageType.INITIAL_STATE,
     data: {
       zones: crowdEngine.getZones(),
       summary: crowdEngine.generateSummary()
@@ -211,7 +212,7 @@ const simulationInterval = setInterval(() => {
   const update = crowdEngine.simulateTick();
 
   broadcast({
-    type: 'CROWD_UPDATE',
+    type: WSMessageType.CROWD_UPDATE,
     data: {
       zones: update.zones,
       summary: update.summary,
@@ -223,10 +224,10 @@ const simulationInterval = setInterval(() => {
   });
 }, config.venue.updateIntervalMs);
 
-/** Cleanup stale attendee sessions every 60 seconds */
+/** Cleanup stale attendee sessions periodically */
 const cleanupInterval = setInterval(() => {
   audienceService.cleanupStale();
-}, 60000);
+}, Timing.CLEANUP_INTERVAL_MS);
 
 /**
  * Broadcasts an emergency alert to all connected clients (operators + attendees).
@@ -235,7 +236,7 @@ const cleanupInterval = setInterval(() => {
  */
 export function broadcastEmergency(message, severity = 'critical') {
   broadcast({
-    type: 'EMERGENCY_ALERT',
+    type: WSMessageType.EMERGENCY_ALERT,
     data: {
       message,
       severity,

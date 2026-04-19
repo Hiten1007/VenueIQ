@@ -12,6 +12,13 @@
 import config from '../config/index.js';
 import { calculateOccupancy, classifyRisk, randomInt, generateId } from '../utils/helpers.js';
 import logger from '../utils/logger.js';
+import {
+  RiskLevel,
+  RISK_SEVERITY,
+  CrowdAction,
+  Limits,
+  Timing
+} from '../utils/constants.js';
 
 /**
  * @typedef {Object} ZoneState
@@ -66,13 +73,13 @@ export function initializeZones() {
       currentCount,
       maxCapacity: zoneConfig.maxCapacity,
       occupancy: calculateOccupancy(currentCount, zoneConfig.maxCapacity),
-      riskLevel: 'SAFE',
+      riskLevel: RiskLevel.SAFE,
       inflow,
       outflow,
       netFlow: inflow - outflow,
       queueLength: randomInt(0, 15),
       avgWaitMinutes: randomInt(1, 10),
-      inflowHistory: Array.from({ length: 10 }, () => randomInt(5, 30)),
+      inflowHistory: Array.from({ length: Limits.MAX_INFLOW_HISTORY }, () => randomInt(5, 30)),
       coordinates: { lat: zoneConfig.lat, lng: zoneConfig.lng },
       trackedAttendees: 0,
       crowdPulse: null
@@ -123,7 +130,7 @@ export function simulateTick() {
 
     // Track inflow history (keep last 10 readings)
     zone.inflowHistory.push(zone.inflow);
-    if (zone.inflowHistory.length > 10) {
+    if (zone.inflowHistory.length > Limits.MAX_INFLOW_HISTORY) {
       zone.inflowHistory.shift();
     }
 
@@ -151,7 +158,7 @@ export function simulateTick() {
   });
 
   // Keep alert history manageable
-  while (alertHistory.length > 100) {
+  while (alertHistory.length > Limits.MAX_ALERT_HISTORY) {
     alertHistory.shift();
   }
 
@@ -168,8 +175,7 @@ export function simulateTick() {
  * @returns {number} Severity (0–3)
  */
 export function riskSeverity(level) {
-  const map = { SAFE: 0, MODERATE: 1, HIGH: 2, CRITICAL: 3 };
-  return map[level] || 0;
+  return RISK_SEVERITY[level] ?? 0;
 }
 
 /**
@@ -179,7 +185,7 @@ export function riskSeverity(level) {
  */
 export function generateAlertMessage(zone) {
   const pct = Math.round(zone.occupancy * 100);
-  if (zone.riskLevel === 'CRITICAL') {
+  if (zone.riskLevel === RiskLevel.CRITICAL) {
     return `🚨 CRITICAL: ${zone.name} at ${pct}% capacity (${zone.currentCount}/${zone.maxCapacity}). Immediate action required.`;
   }
   return `⚠️ WARNING: ${zone.name} reached ${pct}% capacity. Consider redirecting traffic.`;
@@ -193,17 +199,17 @@ export function generateAlertMessage(zone) {
 export function generateActions(zone) {
   const actions = [];
   const safeZones = zones
-    .filter((z) => z.id !== zone.id && z.riskLevel === 'SAFE')
+    .filter((z) => z.id !== zone.id && z.riskLevel === RiskLevel.SAFE)
     .map((z) => z.name);
 
-  if (zone.riskLevel === 'CRITICAL') {
+  if (zone.riskLevel === RiskLevel.CRITICAL) {
     actions.push(`Deploy additional staff to ${zone.name}`);
     actions.push(`Activate overflow barriers at ${zone.name}`);
     if (safeZones.length > 0) {
       actions.push(`Redirect foot traffic to: ${safeZones.slice(0, 2).join(', ')}`);
     }
     actions.push('Consider temporarily restricting entry');
-  } else if (zone.riskLevel === 'HIGH') {
+  } else if (zone.riskLevel === RiskLevel.HIGH) {
     actions.push(`Monitor ${zone.name} closely for next 5 minutes`);
     if (safeZones.length > 0) {
       actions.push(`Suggest attendees use: ${safeZones[0]}`);
@@ -221,8 +227,8 @@ export function generateActions(zone) {
 export function generateSummary() {
   const total = zones.reduce((sum, z) => sum + z.currentCount, 0);
   const totalCapacity = zones.reduce((sum, z) => sum + z.maxCapacity, 0);
-  const criticalCount = zones.filter((z) => z.riskLevel === 'CRITICAL').length;
-  const highCount = zones.filter((z) => z.riskLevel === 'HIGH').length;
+  const criticalCount = zones.filter((z) => z.riskLevel === RiskLevel.CRITICAL).length;
+  const highCount = zones.filter((z) => z.riskLevel === RiskLevel.HIGH).length;
   const avgWait =
     zones.reduce((sum, z) => sum + z.avgWaitMinutes, 0) / zones.length;
   const totalTracked = zones.reduce((sum, z) => sum + (z.trackedAttendees || 0), 0);
@@ -235,7 +241,7 @@ export function generateSummary() {
     highRiskZones: highCount,
     avgWaitMinutes: Math.round(avgWait),
     activeAlerts: alertHistory.filter(
-      (a) => Date.now() - a.timestamp < 5 * 60 * 1000
+      (a) => Date.now() - a.timestamp < Timing.ACTIVE_ALERT_WINDOW_MS
     ).length,
     totalTrackedAttendees: totalTracked
   };
@@ -280,14 +286,14 @@ export function applyAction(zoneId, action) {
   if (!zone) return null;
 
   switch (action) {
-    case 'redirect':
+    case CrowdAction.REDIRECT:
       zone.inflow = Math.max(0, zone.inflow - 10);
       zone.currentCount = Math.max(0, zone.currentCount - 15);
       break;
-    case 'restrict':
+    case CrowdAction.RESTRICT:
       zone.inflow = Math.max(0, Math.floor(zone.inflow * 0.3));
       break;
-    case 'deploy_staff':
+    case CrowdAction.DEPLOY_STAFF:
       zone.outflow = Math.min(zone.outflow + 8, 40);
       zone.queueLength = Math.max(0, zone.queueLength - 5);
       break;
